@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thinglet tutorial</title>
+<meta name="description" content="How to install Thinglet, read your Today list, check things off and fix common problems.">
+<meta property="og:title" content="Thinglet tutorial">
+<meta property="og:description" content="How to install Thinglet, read your Today list, check things off and fix common problems.">
+<meta property="og:image" content="https://mjliiii.github.io/Thinglet/icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 1.8c.5 0 .9.3 1.1.8l2.5 6 6.500.5c1 .1 1.400 1.300.6 2l-4.900 4.200 1.500 6.300c.2 1-.8 1.700-1.700 1.200L12 19.400l-5.600 3.400c-.9.5-1.900-.2-1.700-1.200l1.500-6.300-4.900-4.200c-.8-.7-.4-1.900.6-2l6.500-.5 2.500-6c.2-.5.6-.8 1.100-.8z"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M9.500 2.200c.7-.2 1.200.5.9 1.100A9.600 9.600 0 0 0 20.700 16.600c.7-.1 1.200.6.8 1.200A10.900 10.900 0 1 1 9.500 2.200z"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M4 2.500a1 1 0 0 1 2 0v.7c4-1.700 7 1.800 14.500-.2.500-.1 1 .2 1 .8v10.400c0 .5-.3.900-.8 1C13.500 17 10 13.700 6 15.300V22a1 1 0 0 1-2 0z"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M6 2h7.500L20 8.500V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm-.2 1.800v16.400h12.400V10H12V3.800z"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M11 6h11v2H11zM11 16h11v2H11zM5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm-.6 5.900L2.700 7.200l.9-.9.8.8 1.900-2 .9.900zM5 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 1.600a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M3.500 12.500l6 6.500L20.500 5" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header class="desktop">
+  <div class="menubar"><nav class="wrap" aria-label="Main">
+    <a href="index.html">Thinglet</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="https://github.com/MJLiiii/Thinglet">GitHub</a>
+  </nav></div>
+  <div class="wrap title"><h1>Tutorial</h1></div>
+</header>
+
+<main class="band"><div class="wrap guide">
+  <nav class="contents" aria-label="On this page"><ol>
+    <li><a href="#install">1. Install</a></li>
+    <li><a href="#access">2. Allow access</a></li>
+    <li><a href="#read">3. Read your list</a></li>
+    <li><a href="#check-off">4. Check things off</a></li>
+    <li><a href="#menu">5. Use the menu</a></li>
+    <li><a href="#problems">6. Fix a problem</a></li>
+  </ol></nav>
+  <div>
+  <section id="install">
+    <h2>1. Install</h2>
+    <p>You need Things 3 and macOS 14 or later.</p>
+    <a class="button" href="https://github.com/MJLiiii/Thinglet/releases/latest/download/Thinglet.zip">Download for Mac</a>
+    <ol>
+      <li>Download Thinglet and open the zip file.</li>
+      <li>Move Thinglet to your Applications folder and open it. macOS blocks it the first time, because Apple hasn’t notarized it.</li>
+      <li>Open System Settings, choose Privacy &amp; Security, scroll down and click <strong>Open Anyway</strong>.</li>
+      <li>Click <strong>Open</strong> to confirm. You only do this once for each version you download.</li>
+    </ol>
+    <p>Prefer to build it yourself? The steps are in the <a href="https://github.com/MJLiiii/Thinglet#install">README on GitHub</a>.</p>
+  </section>
+
+  <section id="access">
+    <h2>2. Allow access</h2>
+    <p>macOS asks for two permissions:</p>
+    <ul>
+      <li><strong>Access to data from other apps</strong> lets Thinglet read your to-dos.</li>
+      <li><strong>Control of Things</strong> lets Thinglet check them off.</li>
+    </ul>
+    <p>A star then appears in the menu bar. Thinglet has no Dock icon.</p>
+  </section>
+
+  <section id="read">
+    <h2>3. Read your list</h2>
+    <p>Click the star to open Today. Click anywhere else, or press Escape, to close it.</p>
+    <dl class="key">
+      <div><span class="sign bar" aria-hidden="true"><svg aria-hidden="true"><use href="#star"/></svg>6</span><dt>Number beside the star</dt><dd>To-dos and projects left today, including This Evening. It disappears when nothing is left.</dd></div>
+      <div><span class="sign" aria-hidden="true"><span class="box"><svg aria-hidden="true"><use href="#check"/></svg></span></span><dt>Square box</dt><dd>A to-do.</dd></div>
+      <div><span class="sign" aria-hidden="true"><span class="box project"></span></span><dt>Blue circle</dt><dd>A project.</dd></div>
+      <div><span class="sign due" aria-hidden="true"><svg aria-hidden="true"><use href="#flag"/></svg></span><dt>Red flag</dt><dd>The deadline is today or has passed.</dd></div>
+      <div><span class="sign" aria-hidden="true"><svg aria-hidden="true"><use href="#flag"/></svg></span><dt>Gray flag</dt><dd>Days left until the deadline.</dd></div>
+      <div><span class="sign" aria-hidden="true"><svg aria-hidden="true"><use href="#note"/></svg></span><dt>Page icon</dt><dd>The to-do has notes.</dd></div>
+      <div><span class="sign" aria-hidden="true"><svg aria-hidden="true"><use href="#list"/></svg></span><dt>List icon</dt><dd>The to-do has a checklist.</dd></div>
+      <div><span class="sign" aria-hidden="true"><svg class="pale" aria-hidden="true"><use href="#star"/></svg></span><dt>Large pale star</dt><dd>Nothing is left for today.</dd></div>
+    </dl>
+  </section>
+
+  <section id="check-off">
+    <h2>4. Check things off</h2>
+    <p>Click a box to complete a to-do. It stays on screen for two seconds, and clicking again in that time undoes it. After that, Things marks it complete, and you can reopen it there.</p>
+    <p>Clicking a project’s circle opens the project in Things. Thinglet never completes a whole project.</p>
+  </section>
+
+  <section id="menu">
+    <h2>5. Use the menu</h2>
+    <p>Right-click or Control-click the star for three commands: <strong>Open Things</strong>, <strong>Launch at Login</strong> and <strong>Quit Thinglet</strong>. Turn on Launch at Login to have your list ready whenever you start your Mac.</p>
+    <div class="stage" aria-hidden="true">
+      <div class="piece bar"><svg aria-hidden="true"><use href="#star"/></svg>6</div>
+      <div class="menu"><span>Open Things</span><span><svg aria-hidden="true"><use href="#check"/></svg>Launch at Login</span><span>Quit Thinglet</span></div>
+    </div>
+  </section>
+
+  <section id="problems">
+    <h2>6. Fix a problem</h2>
+    <dl class="key help">
+      <div><dt>Thinglet says it needs your permission</dt><dd>Allow it in System Settings, under Privacy &amp; Security, then reopen Thinglet.</dd></div>
+      <div><dt>It still asks after you updated or rebuilt the app</dt><dd>Run <code>tccutil reset All local.thinglet.Thinglet</code> in Terminal, then open Thinglet again.</dd></div>
+      <div><dt>Thinglet couldn’t find Things 3</dt><dd>Open Things once, then click Try Again.</dd></div>
+      <div><dt>Things couldn’t complete a to-do</dt><dd>Check that Thinglet is allowed to control Things in Privacy &amp; Security, under Automation.</dd></div>
+      <div><dt>The list looks wrong after a Things update</dt><dd><a href="https://github.com/MJLiiii/Thinglet/issues">Report it on GitHub</a>. The database format is undocumented, so an update can break Thinglet.</dd></div>
+    </dl>
+  </section>
+  </div>
+</div></main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <a href="tutorial.html">Tutorial</a>
+    <a href="https://github.com/MJLiiii/Thinglet">GitHub</a>
+    <a href="https://github.com/MJLiiii/Thinglet/issues">Report a problem</a>
+  </nav>
+  <p>Thinglet is an independent project and isn’t affiliated with Cultured Code. Things is a trademark of Cultured Code GmbH &amp; Co. KG.</p>
+</div></footer>
+</body>
+</html>

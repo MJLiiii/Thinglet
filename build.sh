@@ -1,12 +1,19 @@
 #!/bin/sh
-# Builds build/Thinglet.app
+# Builds build/Thinglet.app for this Mac. For a download that runs on every Mac:
+#   ARCHS="arm64 x86_64" ./build.sh
 set -e
 cd "$(dirname "$0")"
-swift build -c release --scratch-path .build/app
+ARCHS=${ARCHS:-$(uname -m)}
+set --
+for ARCH in $ARCHS; do
+  BUILD="swift build -c release --scratch-path .build/app --triple $ARCH-apple-macosx14.0"
+  $BUILD
+  set -- "$@" "$($BUILD --show-bin-path)/Thinglet"
+done
 APP=build/Thinglet.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/app/release/Thinglet "$APP/Contents/MacOS/"
+lipo -create "$@" -output "$APP/Contents/MacOS/Thinglet"
 cp Info.plist "$APP/Contents/"
 cp Icon/AppIcon.icns "$APP/Contents/Resources/"
 # A certificate keeps the app's identity, and with it the macOS permissions, across builds.
