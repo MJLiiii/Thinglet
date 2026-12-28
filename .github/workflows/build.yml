@@ -1,0 +1,44 @@
+name: Build
+on:
+  pull_request:
+    paths: [Sources/**, Tests/**, Icon/**, Package.swift, Info.plist, build.sh, .github/workflows/build.yml]
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check that the tag matches Info.plist
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+      - run: swift test
+      - run: ARCHS="arm64 x86_64" ./build.sh
+      - name: Check and zip the app
+        run: |
+          lipo build/Thinglet.app/Contents/MacOS/Thinglet -verify_arch arm64 x86_64
+          codesign --verify --strict --verbose build/Thinglet.app
+          ditto -c -k --keepParent build/Thinglet.app Thinglet.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Thinglet
+          path: Thinglet.zip
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Thinglet
+      # A draft stays private until someone publishes it on GitHub.
+      - run: gh release create "$GITHUB_REF_NAME" Thinglet.zip --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Thinglet ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

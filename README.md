@@ -25,7 +25,11 @@ Right-click the star for Launch at Login and Quit. There is nothing else to set 
 
 ## Install
 
-There is no download yet, so you build it yourself. You need Things 3, macOS 14 or later, and Apple's command line tools (`xcode-select --install`). Thinglet has only been tested on macOS 27 with Things 3.26.
+You need Things 3 and macOS 14 or later. Thinglet has only been tested on macOS 27 with Things 3.26.
+
+[Download Thinglet](https://github.com/MJLiiii/Thinglet/releases/latest/download/Thinglet.zip), unzip it, move it to Applications and open it. It isn't notarized by Apple, so macOS blocks it the first time: click Open Anyway in System Settings > Privacy & Security. The [tutorial](https://mjliiii.github.io/Thinglet/tutorial.html) covers this and everything after it.
+
+To build it yourself, install Apple's command line tools (`xcode-select --install`) and run:
 
 ```bash
 git clone https://github.com/MJLiiii/Thinglet.git
@@ -44,7 +48,7 @@ macOS asks you for two things:
 
 Thinglet opens Things' database read-only and makes no network connections. To-dos are checked off through Things' own scripting interface.
 
-If Thinglet says it needs permission after you rebuild it, macOS is still holding on to the previous build. Clear its permissions and open it again:
+If Thinglet says it needs permission after you update or rebuild it, macOS is still holding on to the previous build. Clear its permissions and open it again:
 
 ```bash
 tccutil reset All local.thinglet.Thinglet
@@ -64,6 +68,8 @@ The database format isn't documented by Cultured Code, so an update to Things co
 ```bash
 open -n /Applications/Thinglet.app --args --self-check /tmp/thinglet.txt
 ```
+
+The website is the `docs` folder. To make a release, set the version in `Info.plist` and push a matching tag such as `v1.0`. GitHub builds the app and drafts the release, which you then publish.
 
 ---
 
