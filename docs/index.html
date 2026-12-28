@@ -7,7 +7,7 @@
 <meta name="description" content="Thinglet shows what’s left today in Things 3 and lets you check it off from the Mac menu bar.">
 <meta property="og:title" content="Thinglet: Things Today in the menu bar">
 <meta property="og:description" content="Thinglet shows what’s left today in Things 3 and lets you check it off from the Mac menu bar.">
-<meta property="og:image" content="https://mjliiii.github.io/Thinglet/icon.png">
+<meta property="og:image" content="https://mjliiii.github.io/Thinglet/icon-large.png">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -19,24 +19,31 @@
   <symbol id="note" viewBox="0 0 24 24"><path d="M6 2h7.500L20 8.500V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm-.2 1.800v16.400h12.400V10H12V3.800z"/></symbol>
   <symbol id="list" viewBox="0 0 24 24"><path d="M11 6h11v2H11zM11 16h11v2H11zM5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm-.6 5.900L2.700 7.200l.9-.9.8.8 1.900-2 .9.900zM5 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 1.600a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800z"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="M3.500 12.500l6 6.500L20.500 5" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M12 1.500A5.500 5.500 0 0 0 6.500 7v3H6a2.500 2.500 0 0 0-2.500 2.500v7A2.500 2.500 0 0 0 6 22h12a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 18 10h-.5V7A5.500 5.500 0 0 0 12 1.500zM9 7a3 3 0 0 1 6 0v3H9z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v16M5 12.500l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="mac" viewBox="0 0 48 48"><path d="M8 11.500A3.500 3.500 0 0 1 11.500 8h25a3.500 3.500 0 0 1 3.500 3.500V34H8z" fill-opacity=".16" stroke="currentColor" stroke-width="2.400"/><path d="M2 34h44v1.500a3.500 3.500 0 0 1-3.500 3.500h-37A3.500 3.500 0 0 1 2 35.500zM20 8h8v1a1.500 1.500 0 0 1-1.500 1.500h-5A1.500 1.500 0 0 1 20 9z"/></symbol>
+  <symbol id="window" viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="34" rx="5" fill-opacity=".16" stroke="currentColor" stroke-width="2.400"/><path d="M17 8v32" stroke="currentColor" stroke-width="2.400"/><path d="M23 17h14M23 24h14M23 31h9" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
 </svg>
-<header class="desktop">
-  <div class="menubar"><nav class="wrap" aria-label="Main">
-    <a href="index.html">Thinglet</a>
-    <a href="tutorial.html">Tutorial</a>
-    <a href="https://github.com/MJLiiii/Thinglet">GitHub</a>
-  </nav></div>
-  <div class="hero wrap">
-    <div class="pitch">
-      <h1>Your Things Today list, in the menu bar.</h1>
-      <p>Thinglet shows what’s left today and lets you check it off, without opening the Things window.</p>
-      <div class="actions">
-        <a class="button" href="https://github.com/MJLiiii/Thinglet/releases/latest/download/Thinglet.zip">Download for Mac</a>
-        <a href="https://github.com/MJLiiii/Thinglet">View on GitHub</a>
-      </div>
+<header class="top"><nav aria-label="Main">
+  <a href="index.html"><img src="icon.png" alt="">Thinglet</a>
+  <a href="tutorial.html">Tutorial</a>
+  <a href="https://github.com/MJLiiii/Thinglet">GitHub</a>
+</nav></header>
+
+<main>
+<section class="slice hero">
+  <div class="pitch">
+    <img src="icon-large.png" width="184" height="184" alt="Thinglet app icon: a white star on a blue square">
+    <h1>Your Things Today list, in the menu bar.</h1>
+    <p>Thinglet shows what’s left today and lets you check it off, without opening the Things window.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/MJLiiii/Thinglet/releases/latest/download/Thinglet.zip"><svg aria-hidden="true"><use href="#arrow"/></svg>Download for Mac</a>
+      <a href="https://github.com/MJLiiii/Thinglet">View on GitHub</a>
     </div>
-    <div class="demo">
-      <div class="status"><button id="star" aria-expanded="true" aria-controls="popover"><svg aria-hidden="true"><use href="#star"/></svg><span id="count">6</span></button></div>
+    <p class="aside">An independent app, not made by Cultured Code.</p>
+  </div>
+  <div class="display"><div class="screen">
+      <div class="bar"><span class="menus" aria-hidden="true"><b>Finder</b><span>File</span><span>Edit</span><span>View</span></span><button id="star" aria-expanded="true" aria-controls="popover"><svg aria-hidden="true"><use href="#star"/></svg><span id="count">6</span></button><span aria-hidden="true">9:41</span></div>
       <div class="popover" id="popover">
         <h2><svg aria-hidden="true"><use href="#star"/></svg>Today</h2>
         <ul>
@@ -55,64 +62,63 @@
         </ul>
       </div>
       <p class="try"><span id="hint">Sample to-dos. Try checking one off.</span><button id="reset" hidden>Bring the sample to-dos back</button></p>
-    </div>
-  </div>
-</header>
+  </div></div>
+</section>
 
-<main>
-<section class="band"><div class="wrap">
-  <h2>Today at a glance</h2>
-  <div class="features">
-    <div>
-      <div class="piece bar" aria-hidden="true"><svg aria-hidden="true"><use href="#star"/></svg>6</div>
-      <h3>See what’s left</h3>
-      <p>The number beside the star is how many to-dos remain today.</p>
-    </div>
-    <div>
-      <div class="piece" aria-hidden="true"><span class="group"><svg aria-hidden="true"><use href="#moon"/></svg>This Evening</span></div>
-      <h3>The order you know</h3>
-      <p>To-dos are grouped by project and area, with This Evening at the end.</p>
-    </div>
-    <div>
-      <div class="piece" aria-hidden="true"><span class="box on"><svg aria-hidden="true"><use href="#check"/></svg></span>Choose the header photo</div>
+<section class="slice" style="--slice:var(--light)">
+  <div class="intro"><h2><span style="display:flex;color:var(--sun)"><svg aria-hidden="true"><use href="#star"/></svg></span>Today at a glance</h2></div>
+  <div class="cards">
+    <div class="card wide">
+      <div class="slip" aria-hidden="true"><span class="box on"><svg aria-hidden="true"><use href="#check"/></svg></span>Choose the header photo</div>
       <h3>Check it off</h3>
       <p>Click a checkbox to complete a to-do in Things. Click again within two seconds to undo.</p>
     </div>
-    <div>
-      <div class="piece" aria-hidden="true"><span>Send the draft<svg class="hint" aria-hidden="true"><use href="#note"/></svg><svg class="hint" aria-hidden="true"><use href="#list"/></svg></span><span class="flag"><svg aria-hidden="true"><use href="#flag"/></svg>3 days</span></div>
+    <div class="card wide">
+      <div class="slip" aria-hidden="true"><span>Send the draft<svg class="hint" aria-hidden="true"><use href="#note"/></svg><svg class="hint" aria-hidden="true"><use href="#list"/></svg></span><span class="flag"><svg aria-hidden="true"><use href="#flag"/></svg>3 days</span></div>
       <h3>Spot what matters</h3>
       <p>Flags show deadlines, and small icons mark to-dos with notes or a checklist.</p>
     </div>
-    <div>
-      <div class="piece" aria-hidden="true"><span class="box"><svg aria-hidden="true"><use href="#check"/></svg></span><u>Water the plants</u></div>
+    <div class="card">
+      <div class="slip count" aria-hidden="true"><svg aria-hidden="true"><use href="#star"/></svg>6</div>
+      <h3>See what’s left</h3>
+      <p>The number beside the star is how many to-dos remain today.</p>
+    </div>
+    <div class="card">
+      <div class="slip" aria-hidden="true"><span class="group"><svg aria-hidden="true"><use href="#moon"/></svg>This Evening</span></div>
+      <h3>The order you know</h3>
+      <p>To-dos are grouped by project and area, with This Evening at the end.</p>
+    </div>
+    <div class="card">
+      <div class="slip" aria-hidden="true"><span class="box"><svg aria-hidden="true"><use href="#check"/></svg></span><u>Water the plants</u></div>
       <h3>Jump to the details</h3>
       <p>Click a title to open that to-do in Things.</p>
     </div>
   </div>
+</section>
+
+<section class="slice" style="--slice:var(--deep)"><div class="intro">
+  <svg class="mark" aria-hidden="true"><use href="#lock"/></svg>
+  <h2>Your to-dos stay on your Mac</h2>
+  <p>Thinglet opens the Things database read-only and makes no network connections. When you check something off, Things itself makes the change.</p>
+  <p>The source code is <a href="https://github.com/MJLiiii/Thinglet">on GitHub</a> for anyone to read.</p>
 </div></section>
 
-<section class="band privacy"><div class="wrap">
-  <h2>Your to-dos stay on your Mac.</h2>
-  <div>
-    <p>Thinglet opens the Things database read-only and makes no network connections. When you check something off, Things itself makes the change.</p>
-    <p>The source code is <a href="https://github.com/MJLiiii/Thinglet" style="color:inherit">on GitHub</a> for anyone to read.</p>
-  </div>
-</div></section>
-
-<section class="band"><div class="wrap pair">
-  <div>
+<section class="slice" style="--slice:var(--paper)"><div class="cards plain">
+  <div class="card wide">
+    <svg class="mark" aria-hidden="true"><use href="#window"/></svg>
     <h2>What it leaves to Things</h2>
     <p>Thinglet has no adding, editing or planning. It shows Today, and Things does the rest.</p>
   </div>
-  <div>
+  <div class="card wide">
+    <svg class="mark" aria-hidden="true"><use href="#mac"/></svg>
     <h2>What you need</h2>
     <p>Things 3 for Mac and macOS 14 or later. Tested on macOS 27 with Things 3.26.</p>
-    <a class="button" href="https://github.com/MJLiiii/Thinglet/releases/latest/download/Thinglet.zip">Download for Mac</a>
+    <a class="button" href="https://github.com/MJLiiii/Thinglet/releases/latest/download/Thinglet.zip"><svg aria-hidden="true"><use href="#arrow"/></svg>Download for Mac</a>
   </div>
 </div></section>
 </main>
 
-<footer><div class="wrap">
+<footer><div>
   <nav aria-label="Footer">
     <a href="tutorial.html">Tutorial</a>
     <a href="https://github.com/MJLiiii/Thinglet">GitHub</a>
