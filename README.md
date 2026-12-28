@@ -1,0 +1,70 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Thinglet icon: a white star in a blue checkbox">
+</p>
+
+<h1 align="center">Thinglet</h1>
+
+<p align="center">Your Today list from <a href="https://culturedcode.com/things/">Things 3</a>, in the Mac menu bar.</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/popover-dark.png">
+    <img src="docs/popover-light.png" width="320" alt="The Thinglet popover with sample to-dos, grouped by project, and a This Evening section">
+  </picture>
+</p>
+
+## What it does
+
+- Shows how many to-dos are left today next to a star in the menu bar.
+- Lists Today grouped by project and area, with This Evening at the end.
+- Marks deadlines, notes and checklists.
+- Checks off a to-do in Things. Click again within two seconds to undo.
+- Opens a to-do in Things when you click its title.
+
+Right-click the star for Launch at Login and Quit. There is nothing else to set up, and no adding or editing: that's what Things is for.
+
+## Install
+
+There is no download yet, so you build it yourself. You need Things 3, macOS 14 or later, and Apple's command line tools (`xcode-select --install`). Thinglet has only been tested on macOS 27 with Things 3.26.
+
+```bash
+git clone https://github.com/MJLiiii/Thinglet.git
+cd Thinglet
+./build.sh
+```
+
+Then move `build/Thinglet.app` to Applications and open it.
+
+## Permissions
+
+macOS asks you for two things:
+
+- **Access to data from other apps**, to read your to-dos from Things.
+- **Control of Things**, to check them off.
+
+Thinglet opens Things' database read-only and makes no network connections. To-dos are checked off through Things' own scripting interface.
+
+If Thinglet says it needs permission after you rebuild it, macOS is still holding on to the previous build. Clear its permissions and open it again:
+
+```bash
+tccutil reset All local.thinglet.Thinglet
+```
+
+To avoid this, create a code signing certificate named `Thinglet Signing` in your login keychain. `build.sh` uses it when it's there.
+
+## Development
+
+```bash
+swift test
+swift run Thinglet --snapshots <existing folder>   # pictures of the popover with sample data
+```
+
+The database format isn't documented by Cultured Code, so an update to Things could break Thinglet. To compare Thinglet with Things' own Today list, run this and read the report. It contains only counts, never your to-dos.
+
+```bash
+open -n /Applications/Thinglet.app --args --self-check /tmp/thinglet.txt
+```
+
+---
+
+Thinglet is an independent project and isn't affiliated with Cultured Code. Things is a trademark of Cultured Code GmbH & Co. KG.
