@@ -59,7 +59,7 @@
 
   <section class="slice step" id="access" style="--slice:var(--paper)">
     <h2>2. Allow access</h2>
-    <p>macOS asks for two permissions:</p>
+    <p>Thinglet needs two permissions. If macOS doesn’t ask, turn them on in System Settings, under Privacy &amp; Security, then reopen Thinglet.</p>
     <ul>
       <li><strong>Access to data from other apps</strong> lets Thinglet read your to-dos.</li>
       <li><strong>Control of Things</strong> lets Thinglet check them off.</li>
@@ -112,7 +112,7 @@
     <h2>7. Fix a problem</h2>
     <dl class="key help">
       <div><dt>Thinglet can’t read your to-dos</dt><dd>In System Settings, under Privacy &amp; Security, allow Thinglet to access data from other apps. Then reopen Thinglet.</dd></div>
-      <div><dt>You already allowed it</dt><dd>After an update or a rebuild, macOS can hold on to the previous version. Run <code>tccutil reset All local.thinglet.Thinglet</code> in Terminal, then open Thinglet again.</dd></div>
+      <div><dt>You already allowed it</dt><dd>After an update or a rebuild, macOS can hold on to the previous version. Run <code>tccutil reset All local.thinglet.Thinglet</code> in Terminal and open Thinglet. If macOS doesn’t ask, allow it in Privacy &amp; Security again, then reopen it.</dd></div>
       <div><dt>Thinglet couldn’t find Things 3</dt><dd>Open Things once, then click Try Again.</dd></div>
       <div><dt>Thinglet can’t check off to-dos</dt><dd>In System Settings, under Privacy &amp; Security, open Automation and turn on Things under Thinglet.</dd></div>
       <div><dt>The list looks wrong after a Things update</dt><dd><a href="https://github.com/MJLiiii/Thinglet/issues">Report it on GitHub</a>. The database format is undocumented, so an update can break Thinglet.</dd></div>
