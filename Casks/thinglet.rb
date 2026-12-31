@@ -1,6 +1,6 @@
 cask "thinglet" do
-  version "1.0"
-  sha256 "32f51b529d41d69497c2d164ad12300cc8e5eb29f974fd3265fb91ca72e46a14"
+  version "1.1"
+  sha256 "a388ae49761fc787f4485e009005b03e55c7297c6508c4fc64b9011024c665e0"
 
   url "https://github.com/MJLiiii/Thinglet/releases/download/v#{version}/Thinglet.zip"
   name "Thinglet"
