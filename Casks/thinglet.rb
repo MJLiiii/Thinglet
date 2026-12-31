@@ -20,7 +20,10 @@ cask "thinglet" do
     first time you open each version. To allow it, click Open Anyway in
     System Settings > Privacy & Security.
 
-    If it still asks for permission after an upgrade, run this and reopen it:
+    If Thinglet can't read your to-dos after you replace an earlier copy, quit it
+    and run:
       tccutil reset All local.thinglet.Thinglet
+    Open it again, allow it to access data from other apps in Privacy & Security,
+    then reopen it.
   EOS
 end

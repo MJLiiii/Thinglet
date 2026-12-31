@@ -59,20 +59,22 @@ Then move `build/Thinglet.app` to Applications and open it.
 
 ## Permissions
 
-macOS asks you for two things:
+Thinglet needs two permissions:
 
 - **Access to data from other apps**, to read your to-dos from Things.
 - **Control of Things**, to check them off.
 
 Thinglet opens Things' database read-only and makes no network connections. Check for Updates only opens the download page in your browser. To-dos are checked off through Things' own scripting interface.
 
-If Thinglet still says it can't read or check off to-dos after you allowed it, or after you update or rebuild it, macOS is still holding on to the previous build. Clear its permissions and open it again:
+If Thinglet still says it can't read or check off to-dos after you allowed it, or after you update or rebuild it, macOS is still holding on to the previous build. Quit Thinglet, clear its permissions and open it again:
 
 ```bash
 tccutil reset All local.thinglet.Thinglet
 ```
 
-To avoid this, create a code signing certificate named `Thinglet Signing` in your login keychain. `build.sh` uses it when it's there.
+macOS doesn't always ask again. If it doesn't, turn the permissions on in System Settings > Privacy & Security, then reopen Thinglet.
+
+To avoid this with your own builds, create a code signing certificate named `Thinglet Signing` in your login keychain. `build.sh` uses it when it's there.
 
 ## Development
 
