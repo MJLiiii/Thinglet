@@ -29,6 +29,13 @@ You need Things 3 and macOS 14 or later. Thinglet has only been tested on macOS 
 
 [Download Thinglet](https://github.com/MJLiiii/Thinglet/releases/latest/download/Thinglet.zip), unzip it, move it to Applications and open it. It isn't notarized by Apple, so macOS blocks it the first time: click Open Anyway in System Settings > Privacy & Security. The [tutorial](https://mjliiii.github.io/Thinglet/tutorial.html) covers this and everything after it.
 
+Or install it with [Homebrew](https://brew.sh). macOS blocks it the first time here too, so the Open Anyway step is the same:
+
+```bash
+brew tap mjliiii/thinglet https://github.com/MJLiiii/Thinglet
+brew install --cask mjliiii/thinglet/thinglet
+```
+
 To build it yourself, install Apple's command line tools (`xcode-select --install`) and run:
 
 ```bash
@@ -69,7 +76,7 @@ The database format isn't documented by Cultured Code, so an update to Things co
 open -n /Applications/Thinglet.app --args --self-check /tmp/thinglet.txt
 ```
 
-The website is the `docs` folder. To make a release, set the version in `Info.plist` and push a matching tag such as `v1.0`. GitHub builds the app and drafts the release, which you then publish.
+The website is the `docs` folder. To make a release, set the version in `Info.plist` and push a matching tag such as `v1.0`. GitHub builds the app and drafts the release, which you then publish. Publishing it also updates the Homebrew cask in `Casks`.
 
 ---
 

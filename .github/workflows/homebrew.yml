@@ -1,0 +1,49 @@
+name: Homebrew
+on:
+  pull_request:
+    paths: [Casks/**, .github/workflows/homebrew.yml]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install and uninstall with Homebrew
+        run: |
+          git switch -c homebrew-test
+          brew tap mjliiii/thinglet "$GITHUB_WORKSPACE"
+          brew install --cask mjliiii/thinglet/thinglet
+          brew style Casks/thinglet.rb
+          brew audit --cask mjliiii/thinglet/thinglet
+          codesign --verify --strict --verbose /Applications/Thinglet.app
+          brew uninstall --cask mjliiii/thinglet/thinglet
+          test ! -e /Applications/Thinglet.app
+
+  # Points the cask at a release once it is published, so `brew upgrade` finds it.
+  update:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release download "$TAG" --pattern Thinglet.zip --dir "$RUNNER_TEMP"
+          SHA=$(sha256sum "$RUNNER_TEMP/Thinglet.zip" | cut -d ' ' -f 1)
+          sed -i -e "s/^  version .*/  version \"${TAG#v}\"/" -e "s/^  sha256 .*/  sha256 \"$SHA\"/" Casks/thinglet.rb
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update the Homebrew cask to ${TAG#v}"
+          git push
