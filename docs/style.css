@@ -79,6 +79,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 .popover[hidden] { display: block; visibility: hidden; }
 .popover h2 { display: flex; align-items: center; gap: 9px; padding: 0 8px 8px; font-size: 23px; }
 .popover h2 svg { font-size: 21px; color: var(--sun); }
+.popover h2 .new { margin-left: auto; color: var(--quiet); font-size: 17px; }
 .popover ul { list-style: none; padding: 0; }
 .group { display: flex; align-items: center; gap: 7px; margin: 16px 8px 5px; padding-bottom: 5px; border-bottom: 1px solid var(--hairline); color: inherit; font-size: 15px; font-weight: 700; line-height: 1.35; }
 .group svg { color: var(--moon); }
@@ -114,6 +115,9 @@ button.todo:hover { background: light-dark(#f2f4f7, #2d2f34); }
 .slip .group { flex: 1; margin: 0; }
 .slip .flag { margin-left: auto; }
 .slip.count { justify-content: center; gap: 7px; width: auto; max-width: 104px; font-weight: 600; font-size: 17px; }
+.slip.keys { justify-content: center; gap: 7px; }
+.slip .new { color: var(--quiet); font-size: 17px; }
+kbd { display: inline-block; min-width: 28px; padding: 3px 7px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--cool); color: var(--heading); font: 600 .84em ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; }
 .slip u { text-decoration-color: var(--fill); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 footer { padding: 44px 20px 56px; background: var(--cool); color: var(--quiet); font-size: 15px; text-align: center; }
@@ -141,6 +145,7 @@ code { padding: 2px 6px; border-radius: 5px; background: var(--deep); color: var
 .key dt { color: var(--heading); font-weight: 600; }
 .sign { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; border-radius: 9px; background: var(--paper); box-shadow: 0 1px 3px rgb(30 40 60 / .14); color: var(--quiet); font-size: 15px; font-weight: 600; }
 .sign .box { margin: 0; }
+.sign .new { font-size: 17px; }
 .sign.due { color: var(--due); }
 .sign.count { color: var(--heading); }
 .sign .pale { color: var(--box); font-size: 22px; }
@@ -148,6 +153,7 @@ code { padding: 2px 6px; border-radius: 5px; background: var(--deep); color: var
 .stage { border-radius: 16px; padding-bottom: 34px; box-shadow: var(--lift); }
 .menu { width: 230px; margin: 5px auto 0; padding: 6px; border-radius: 10px; background: light-dark(#fff, #2b2d31); color: var(--heading); font-size: 15px; box-shadow: 0 0 0 .5px rgb(0 0 0 / .22), 0 12px 30px rgb(30 45 75 / .26); }
 .menu span { display: block; position: relative; padding: 4px 10px 4px 28px; }
+.menu .on { margin: 0 -10px 0 -28px; }
 .menu span + span { margin-top: 7px; }
 .menu span + span::before { content: ""; position: absolute; inset: -4px 10px auto; border-top: 1px solid var(--hairline); }
 .menu svg { position: absolute; left: 9px; top: 9px; font-size: 13px; }

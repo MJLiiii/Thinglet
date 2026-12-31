@@ -18,6 +18,7 @@ extension Color {
     static let faintInk = dynamic(light: 0x6F7379, dark: 0x9A9DA3)
     static let hairline = dynamic(light: 0xE3E5E8, dark: 0x3A3C41)
     static let hover = dynamic(light: 0xF2F4F7, dark: 0x2D2F34)
+    static let selected = dynamic(light: 0xDCE9FE, dark: 0x2C4266)
     static let boxBorder = dynamic(light: 0xA9AEB5, dark: 0x74787F)
     static let boxFill = dynamic(light: 0x2F7CF6, dark: 0x3D86F7)
     static let sun = dynamic(light: 0xFFCC00, dark: 0xFFD426)
@@ -32,6 +33,7 @@ struct TodayView: View {
     @ObservedObject var store: TodayStore
     var maxListHeight: CGFloat = 520
     var open: (String) -> Void = { _ in }
+    var newTodo: () -> Void = {}
 
     // `@State` is a macro that only ships with Xcode. Using the type directly keeps
     // Thinglet buildable with just the command line tools.
@@ -39,26 +41,27 @@ struct TodayView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Image(systemName: "star.fill")
-                    .font(.system(size: 17))
-                    .foregroundStyle(Color.sun)
-                Text("Today")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(Color.ink)
+            HStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 17))
+                        .foregroundStyle(Color.sun)
+                    Text("Today")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(Color.ink)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if store.error == nil { NewTodoButton(action: newTodo) }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.horizontal, 20)
+            .padding(.leading, 20)
+            .padding(.trailing, 14)
             .padding(.top, 18)
             .padding(.bottom, 10)
 
-            if store.completionFailed {
-                Text("Things couldn’t complete that to-do.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color.faintInk)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
+            if let failure = store.completionFailure, store.error == nil {
+                CompletionProblem(failure: failure)
             }
 
             if let error = store.error {
@@ -72,13 +75,18 @@ struct TodayView: View {
                     .padding(.bottom, 64)
                     .accessibilityLabel("Nothing left for today")
             } else {
-                ScrollView {
-                    list
-                        .padding(.horizontal, 12)
-                        .padding(.bottom, 14)
-                        .background(GeometryReader { proxy in
-                            Color.clear.preference(key: ListHeight.self, value: proxy.size.height)
-                        })
+                ScrollViewReader { scroller in
+                    ScrollView {
+                        list
+                            .padding(.horizontal, 12)
+                            .padding(.bottom, 14)
+                            .background(GeometryReader { proxy in
+                                Color.clear.preference(key: ListHeight.self, value: proxy.size.height)
+                            })
+                    }
+                    .onChange(of: store.selection) { _, id in
+                        if let id { scroller.scrollTo(id) }
+                    }
                 }
                 .scrollIndicators(.never)
                 .scrollBounceBehavior(.basedOnSize)
@@ -114,6 +122,7 @@ struct TodayView: View {
                 item: item,
                 showContext: showContext,
                 isChecked: store.checked.contains(item.id),
+                isSelected: store.selection == item.id,
                 toggle: { store.toggle(item) },
                 open: { open(item.id) }
             )
@@ -158,6 +167,7 @@ private struct TodoRow: View {
     let item: TodoItem
     let showContext: Bool
     let isChecked: Bool
+    let isSelected: Bool
     let toggle: () -> Void
     let open: () -> Void
 
@@ -202,9 +212,10 @@ private struct TodoRow: View {
                 .contentShape(Rectangle())
             }
             .accessibilityHint("Opens in Things")
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
         .buttonStyle(.plain)
-        .background(isHovered.wrappedValue ? Color.hover : .clear, in: RoundedRectangle(cornerRadius: 6))
+        .background(isSelected ? Color.selected : isHovered.wrappedValue ? .hover : .clear, in: RoundedRectangle(cornerRadius: 6))
         .onHover { isHovered.wrappedValue = $0 }
         .animation(.easeOut(duration: 0.12), value: isChecked)
     }
@@ -266,6 +277,67 @@ private struct Checkbox: View {
     }
 }
 
+private struct NewTodoButton: View {
+    let action: () -> Void
+
+    private let isHovered = State(initialValue: false)
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Color.faintInk)
+                .frame(width: 26, height: 26)
+                .background(isHovered.wrappedValue ? Color.hover : .clear, in: RoundedRectangle(cornerRadius: 6))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered.wrappedValue = $0 }
+        .help("New To-Do in Things (⌘N)")
+        .accessibilityLabel("New To-Do")
+        .accessibilityHint("Opens Quick Entry in Things")
+    }
+}
+
+/// Pages in System Settings. Each message also names its page, in case macOS moves it.
+private enum PrivacySettings: String {
+    case all = "Privacy"
+    case automation = "Privacy_Automation"
+
+    func open() {
+        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(rawValue)")!)
+    }
+}
+
+/// Shown above the list when a to-do couldn't be checked off.
+private struct CompletionProblem: View {
+    let failure: CompletionFailure
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(message)
+                .font(.system(size: 12))
+                .foregroundStyle(Color.faintInk)
+                .fixedSize(horizontal: false, vertical: true)
+            if failure == .notAllowed {
+                Button("Open Automation Settings") { PrivacySettings.automation.open() }
+                    .controlSize(.small)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
+    }
+
+    private var message: String {
+        switch failure {
+        case .notAllowed:
+            "macOS isn’t letting Thinglet check off to-dos. In Privacy & Security, open Automation and turn on Things under Thinglet. Then try again."
+        case .refused:
+            "Things couldn’t complete that to-do."
+        }
+    }
+}
+
 private struct ProblemView: View {
     let error: ThingsError
     let retry: () -> Void
@@ -278,11 +350,13 @@ private struct ProblemView: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 if error == .accessDenied {
-                    Button("Open System Settings") {
-                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy")!)
-                    }
+                    Button("Open System Settings") { PrivacySettings.all.open() }
                 }
                 Button("Try Again", action: retry)
+            }
+            if error == .accessDenied {
+                Link("Already allowed it?", destination: URL(string: "https://mjliiii.github.io/Thinglet/tutorial.html#problems")!)
+                    .font(.system(size: 12))
             }
         }
         .padding(.horizontal, 20)
@@ -292,7 +366,7 @@ private struct ProblemView: View {
     private var message: String {
         switch error {
         case .accessDenied:
-            "Thinglet needs your permission to read your to-dos from Things. Allow it in Privacy & Security, then reopen Thinglet."
+            "macOS isn’t letting Thinglet read your to-dos. In Privacy & Security, allow Thinglet to access data from other apps, then reopen Thinglet."
         case .notFound:
             "Thinglet couldn’t find Things 3 on this Mac. Open Things once, then try again."
         case .unreadable(let detail):

@@ -31,14 +31,23 @@ enum Snapshots {
             render({ TodayList() }, dark: dark, to: folder.appending(path: "empty-\(suffix).png"))
         }
         render({ long }, dark: false, to: folder.appending(path: "long-light.png"))
+        render({ sample }, select: 3, dark: false, to: folder.appending(path: "keyboard-light.png"))
+        render({ sample }, select: 3, dark: true, to: folder.appending(path: "keyboard-dark.png"))
+        render({ sample }, check: "Choose the header photo", failure: .notAllowed, dark: false, to: folder.appending(path: "automation-light.png"))
         render({ throw ThingsError.accessDenied }, dark: false, to: folder.appending(path: "denied-light.png"))
     }
 
-    private static func render(_ load: @escaping @Sendable () throws -> TodayList, check: String? = nil, dark: Bool, to file: URL) {
-        let store = TodayStore(load: load, complete: { _ in true })
+    private static func render(
+        _ load: @escaping @Sendable () throws -> TodayList, check: String? = nil, select: Int = 0,
+        failure: CompletionFailure? = nil, dark: Bool, to file: URL
+    ) {
+        let store = TodayStore(load: load, complete: { _ in failure })
         Task { await store.refresh() }
         RunLoop.main.run(until: .now + 0.6)
         if let item = store.list.items.first(where: { $0.title == check }) { store.toggle(item) }
+        for _ in 0..<select { store.moveSelection(by: 1) }
+        // A failure only shows once the undo pause is over.
+        if failure != nil { RunLoop.main.run(until: .now + 3) }
 
         let screen = NSRect(x: 0, y: 0, width: 1200, height: 900)
         let panel = TodayPanel(rootView: TodayView(store: store), below: NSRect(x: 600, y: 900, width: 40, height: 24), in: screen)

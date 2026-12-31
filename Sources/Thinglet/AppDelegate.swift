@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Combine
 import ServiceManagement
 import SwiftUI
@@ -7,6 +8,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = TodayStore()
     private let watcher = DatabaseWatcher()
+    private let hotKey = HotKey()
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var panel: TodayPanel?
     private var outsideClicks: Any?
@@ -34,6 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .sink { [weak self] _ in self?.refresh() }
             .store(in: &observers)
 
+        hotKey.onPress = { [weak self] in self?.togglePanel(selectsFirst: true) }
+        hotKey.use(Shortcut.current)
+
         watcher.onChange = { [weak self] in self?.refresh() }
         refresh()
     }
@@ -56,11 +61,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             closePanel()
             showMenu()
-        } else if panel == nil {
-            openPanel()
         } else {
-            closePanel()
+            togglePanel()
         }
+    }
+
+    /// Opened from the keyboard, the list starts with its first row selected.
+    private func togglePanel(selectsFirst: Bool = false) {
+        guard panel == nil else { return closePanel() }
+        store.clearSelection()
+        if selectsFirst { store.moveSelection(by: 1) }
+        openPanel()
     }
 
     // MARK: Popover
@@ -71,10 +82,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         let screen = (window.screen ?? NSScreen.main)?.visibleFrame ?? anchor
-        let view = TodayView(store: store, maxListHeight: min(560, screen.height - 120)) { [weak self] id in
-            ThingsApp.show(id)
-            self?.closePanel()
-        }
+        let view = TodayView(
+            store: store,
+            maxListHeight: min(560, screen.height - 120),
+            open: { [weak self] id in
+                ThingsApp.show(id)
+                self?.closePanel()
+            },
+            newTodo: { [weak self] in self?.newTodo() }
+        )
         let panel = TodayPanel(rootView: view, below: anchor, in: screen)
         panel.onCancel = { [weak self] in self?.closePanel() }
         panel.fadeIn()
@@ -101,7 +117,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showMenu() {
         let menu = NSMenu()
         menu.addItem(withTitle: "Open Things", action: #selector(openThings), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "New To-Do", action: #selector(newTodo), keyEquivalent: "").target = self
         menu.addItem(.separator())
+        menu.addItem(withTitle: "Keyboard Shortcut", action: nil, keyEquivalent: "").submenu = shortcutMenu()
         let login = menu.addItem(withTitle: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
         login.target = self
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -114,8 +132,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.menu = nil
     }
 
+    private func shortcutMenu() -> NSMenu {
+        let menu = NSMenu()
+        for shortcut in Shortcut.allCases + [nil] {
+            let item = menu.addItem(withTitle: shortcut?.title ?? "Off", action: #selector(chooseShortcut), keyEquivalent: "")
+            item.target = self
+            item.representedObject = shortcut?.rawValue
+            item.state = shortcut == Shortcut.current ? .on : .off
+        }
+        return menu
+    }
+
+    @objc private func chooseShortcut(_ item: NSMenuItem) {
+        let shortcut = (item.representedObject as? String).flatMap(Shortcut.init)
+        guard hotKey.use(shortcut) else {
+            hotKey.use(Shortcut.current)
+            let alert = NSAlert()
+            alert.messageText = "\(item.title) isn’t available"
+            alert.informativeText = "Another app may be using it. Choose a different shortcut."
+            NSApp.activate()
+            alert.runModal()
+            return
+        }
+        Shortcut.current = shortcut
+    }
+
     @objc private func openThings() {
         ThingsApp.show("today")
+    }
+
+    @objc private func newTodo() {
+        closePanel()
+        ThingsApp.newTodo()
     }
 
     @objc private func toggleLaunchAtLogin() {
@@ -135,11 +183,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// A rounded panel that hangs from the menu bar icon and follows the height of its content.
 final class TodayPanel: NSPanel {
     var onCancel: () -> Void = {}
+    private let rootView: TodayView
     private var glide: Timer?
     /// The first layout sets the height at once. Later changes glide.
     private var animatesHeight = false
 
     init(rootView: TodayView, below anchor: NSRect, in screen: NSRect) {
+        self.rootView = rootView
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         isOpaque = false
@@ -224,6 +274,36 @@ final class TodayPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 
     override func cancelOperation(_ sender: Any?) { onCancel() }
+
+    override func keyDown(with event: NSEvent) {
+        let store = rootView.store
+        guard event.modifierFlags.isDisjoint(with: [.command, .control, .option, .shift]) else {
+            return super.keyDown(with: event)
+        }
+        switch Int(event.keyCode) {
+        case kVK_DownArrow: store.moveSelection(by: 1)
+        case kVK_UpArrow: store.moveSelection(by: -1)
+        case kVK_Space, kVK_Return, kVK_ANSI_KeypadEnter:
+            // Holding the key down must not check and uncheck a to-do over and over.
+            guard !event.isARepeat, let item = store.selectedItem else { return }
+            // As with a click, a project only opens.
+            if Int(event.keyCode) == kVK_Space, !item.isProject {
+                store.toggle(item)
+            } else {
+                rootView.open(item.id)
+            }
+        default: super.keyDown(with: event)
+        }
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command,
+           event.charactersIgnoringModifiers == "n" {
+            rootView.newTodo()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
 }
 
 private struct PanelHeight: PreferenceKey {

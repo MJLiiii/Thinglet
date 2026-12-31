@@ -5,9 +5,16 @@ import SwiftUI
 final class TodayStore: ObservableObject {
     @Published private(set) var list = TodayList()
     @Published private(set) var error: ThingsError?
-    @Published private(set) var completionFailed = false
+    @Published private(set) var completionFailure: CompletionFailure?
     /// Checked off, but still on screen so the click can be undone.
     @Published private(set) var checked: Set<String> = []
+
+    /// The row the keyboard acts on.
+    @Published private(set) var selection: String?
+
+    var selectedItem: TodoItem? {
+        error == nil ? list.items.first { $0.id == selection } : nil
+    }
 
     var count: Int { list.items.count }
 
@@ -17,11 +24,11 @@ final class TodayStore: ObservableObject {
     private var isLoading = false
     private var needsReload = false
     private let load: @Sendable () throws -> TodayList
-    private let complete: @Sendable (String) -> Bool
+    private let complete: @Sendable (String) -> CompletionFailure?
 
     init(
         load: @escaping @Sendable () throws -> TodayList = { try ThingsDatabase.locate().today() },
-        complete: @escaping @Sendable (String) -> Bool = { ThingsApp.complete($0) }
+        complete: @escaping @Sendable (String) -> CompletionFailure? = { ThingsApp.complete($0) }
     ) {
         self.load = load
         self.complete = complete
@@ -52,8 +59,23 @@ final class TodayStore: ObservableObject {
         }
     }
 
+    /// Starts at the top or bottom, and stops there.
+    func moveSelection(by step: Int) {
+        let ids = list.items.map(\.id)
+        guard error == nil, !ids.isEmpty else { return }
+        if let index = ids.firstIndex(where: { $0 == selection }) {
+            selection = ids[min(max(index + step, 0), ids.count - 1)]
+        } else {
+            selection = step > 0 ? ids.first : ids.last
+        }
+    }
+
+    func clearSelection() {
+        selection = nil
+    }
+
     func toggle(_ item: TodoItem) {
-        completionFailed = false
+        completionFailure = nil
         if checked.remove(item.id) != nil {
             pending.removeValue(forKey: item.id)?.cancel()
             return
@@ -81,15 +103,21 @@ final class TodayStore: ObservableObject {
         show(list.removing([id]))
         checked.remove(id)
         let complete = complete
-        if await Task.detached(operation: { complete(id) }).value == false {
+        if let failure = await Task.detached(operation: { complete(id) }).value {
             completed.remove(id)
-            completionFailed = true
+            completionFailure = failure
             await refresh()
         }
     }
 
     private func show(_ new: TodayList) {
         guard new != list else { return }
+        // When the selected row leaves, continue from the one after it.
+        let old = list.items.map(\.id)
+        let remaining = Set(new.items.map(\.id))
+        if let index = old.firstIndex(where: { $0 == selection }), !remaining.contains(old[index]) {
+            selection = old[index...].first(where: remaining.contains) ?? old[..<index].last(where: remaining.contains)
+        }
         withAnimation(.easeInOut(duration: 0.3)) { list = new }
     }
 }
