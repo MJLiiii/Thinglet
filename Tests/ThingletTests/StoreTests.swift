@@ -1,4 +1,5 @@
-import Foundation
+import AppKit
+import Carbon.HIToolbox
 import Testing
 @testable import Thinglet
 
@@ -7,9 +8,9 @@ private final class FakeThings: @unchecked Sendable {
     private let lock = NSLock()
     private var ids = ["a", "b"]
     private var sent: [String] = []
-    let accepts: Bool
+    let failure: CompletionFailure?
 
-    init(accepts: Bool = true) { self.accepts = accepts }
+    init(failure: CompletionFailure? = nil) { self.failure = failure }
 
     var completed: [String] { lock.withLock { sent } }
 
@@ -21,11 +22,11 @@ private final class FakeThings: @unchecked Sendable {
         }
     }
 
-    func complete(_ id: String) -> Bool {
+    func complete(_ id: String) -> CompletionFailure? {
         lock.withLock {
             sent.append(id)
-            if accepts { ids.removeAll { $0 == id } }
-            return accepts
+            if failure == nil { ids.removeAll { $0 == id } }
+            return failure
         }
     }
 }
@@ -61,13 +62,76 @@ struct StoreTests {
         #expect(store.checked.isEmpty)
     }
 
-    @Test func bringsTheTodoBackWhenThingsRefuses() async throws {
-        let things = FakeThings(accepts: false)
+    @Test(arguments: [CompletionFailure.refused, .notAllowed])
+    func bringsTheTodoBackWhenItFails(failure: CompletionFailure) async throws {
+        let things = FakeThings(failure: failure)
         let store = await store(things)
         store.toggle(store.list.items[0])
         try await Task.sleep(for: .seconds(3))
         #expect(store.count == 2)
-        #expect(store.completionFailed)
+        #expect(store.completionFailure == failure)
+    }
+
+    @Test func tellsAMissingPermissionFromOtherErrors() {
+        #expect(CompletionFailure(message: "0:9: execution error: Not authorized to send Apple events to Things3. (-1743)\n") == .notAllowed)
+        #expect(CompletionFailure(message: "0:9: execution error: Can’t get to do id \"a\". (-1728)\n") == .refused)
+    }
+
+    @Test func selectionStopsAtBothEnds() async {
+        let store = await store(FakeThings())
+        store.moveSelection(by: -1)
+        #expect(store.selection == "b")
+        store.moveSelection(by: 1)
+        #expect(store.selection == "b")
+        store.moveSelection(by: -1)
+        store.moveSelection(by: -1)
+        #expect(store.selection == "a")
+    }
+
+    @Test func selectionMovesOnWhenItsRowLeaves() async throws {
+        let store = await store(FakeThings())
+        store.moveSelection(by: 1)
+        store.toggle(store.list.items[0])
+        try await Task.sleep(for: .seconds(3))
+        #expect(store.selection == "b")
+        store.toggle(store.list.items[0])
+        try await Task.sleep(for: .seconds(3))
+        #expect(store.selection == nil)
+    }
+
+    @Test func keysDriveTheList() async {
+        _ = NSApplication.shared
+        let store = await store(FakeThings())
+        var opened: [String] = []
+        let view = TodayView(store: store, open: { opened.append($0) })
+        let panel = TodayPanel(rootView: view, below: .zero, in: NSRect(x: 0, y: 0, width: 800, height: 600))
+        func event(_ key: Int, _ characters: String, repeats: Bool = false) -> NSEvent {
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: panel.windowNumber, context: nil, characters: characters,
+                charactersIgnoringModifiers: characters, isARepeat: repeats, keyCode: UInt16(key)
+            )!
+        }
+
+        panel.sendEvent(event(kVK_Space, " "))
+        #expect(store.checked.isEmpty)
+        panel.sendEvent(event(kVK_DownArrow, "\u{F701}"))
+        panel.sendEvent(event(kVK_DownArrow, "\u{F701}"))
+        panel.sendEvent(event(kVK_Space, " "))
+        #expect(store.checked == ["b"])
+        panel.sendEvent(event(kVK_Space, " ", repeats: true))
+        #expect(store.checked == ["b"])
+        panel.sendEvent(event(kVK_Space, " "))
+        #expect(store.checked.isEmpty)
+        panel.sendEvent(event(kVK_UpArrow, "\u{F700}"))
+        panel.sendEvent(event(kVK_Return, "\r"))
+        #expect(opened == ["a"])
+    }
+
+    @Test func registersEveryShortcut() {
+        let hotKey = HotKey()
+        for shortcut in Shortcut.allCases { #expect(hotKey.use(shortcut)) }
+        #expect(hotKey.use(nil))
     }
 
     @Test func quittingSendsWaitingCheckOffs() async {

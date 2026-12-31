@@ -38,8 +38,9 @@
     <li><a href="#access">2. Allow access</a></li>
     <li><a href="#read">3. Read your list</a></li>
     <li><a href="#check-off">4. Check things off</a></li>
-    <li><a href="#menu">5. Use the menu</a></li>
-    <li><a href="#problems">6. Fix a problem</a></li>
+    <li><a href="#keyboard">5. Use the keyboard</a></li>
+    <li><a href="#menu">6. Use the menu</a></li>
+    <li><a href="#problems">7. Fix a problem</a></li>
   </ol>
 </nav>
 
@@ -87,22 +88,33 @@
     <p>Clicking a project’s circle opens the project in Things. Thinglet never completes a whole project.</p>
   </section>
 
-  <section class="slice step" id="menu" style="--slice:var(--light)">
-    <h2>5. Use the menu</h2>
-    <p>Right-click or Control-click the star for three commands: <strong>Open Things</strong>, <strong>Launch at Login</strong> and <strong>Quit Thinglet</strong>. Turn on Launch at Login to have your list ready whenever you start your Mac.</p>
+  <section class="slice step" id="keyboard" style="--slice:var(--light)">
+    <h2>5. Use the keyboard</h2>
+    <p>Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>T</kbd> (Control, Option, Command and T) in any app to open or close Today. If another app uses that shortcut, pick a different one or turn it off under <strong>Keyboard Shortcut</strong> in the menu.</p>
+    <dl class="key">
+      <div><span class="sign" aria-hidden="true">↑ ↓</span><dt>Arrow keys</dt><dd>Move through the list.</dd></div>
+      <div><span class="sign" aria-hidden="true">␣</span><dt>Space</dt><dd>Check off the selected to-do. Press again within two seconds to undo. On a project, it opens the project in Things.</dd></div>
+      <div><span class="sign" aria-hidden="true">↩</span><dt>Return</dt><dd>Open the selected to-do in Things.</dd></div>
+      <div><span class="sign" aria-hidden="true">esc</span><dt>Escape</dt><dd>Close the list.</dd></div>
+    </dl>
+  </section>
+
+  <section class="slice step" id="menu" style="--slice:var(--paper)">
+    <h2>6. Use the menu</h2>
+    <p>Right-click or Control-click the star to open Things, choose the keyboard shortcut, check for updates or quit Thinglet. <strong>Check for Updates</strong> opens the download page in your browser, so you can compare the newest version with yours. Turn on Launch at Login to have your list ready whenever you start your Mac.</p>
     <div class="screen stage" aria-hidden="true">
       <div class="bar"><span class="menus" aria-hidden="true"><b>Finder</b><span>File</span><span>Edit</span><span>View</span></span><span class="star"><svg aria-hidden="true"><use href="#star"/></svg>6</span><span>9:41</span></div>
-      <div class="menu"><span>Open Things</span><span><svg aria-hidden="true"><use href="#check"/></svg>Launch at Login</span><span>Quit Thinglet</span></div>
+      <div class="menu"><span>Open Things</span><span>Keyboard Shortcut<br><span class="on"><svg aria-hidden="true"><use href="#check"/></svg>Launch at Login</span></span><span>Version 1.1<br>Check for Updates…</span><span>Quit Thinglet</span></div>
     </div>
   </section>
 
-  <section class="slice step" id="problems" style="--slice:var(--paper)">
-    <h2>6. Fix a problem</h2>
+  <section class="slice step" id="problems" style="--slice:var(--light)">
+    <h2>7. Fix a problem</h2>
     <dl class="key help">
-      <div><dt>Thinglet says it needs your permission</dt><dd>Allow it in System Settings, under Privacy &amp; Security, then reopen Thinglet.</dd></div>
-      <div><dt>It still asks after you updated or rebuilt the app</dt><dd>Run <code>tccutil reset All local.thinglet.Thinglet</code> in Terminal, then open Thinglet again.</dd></div>
+      <div><dt>Thinglet can’t read your to-dos</dt><dd>In System Settings, under Privacy &amp; Security, allow Thinglet to access data from other apps. Then reopen Thinglet.</dd></div>
+      <div><dt>You already allowed it</dt><dd>After an update or a rebuild, macOS can hold on to the previous version. Run <code>tccutil reset All local.thinglet.Thinglet</code> in Terminal, then open Thinglet again.</dd></div>
       <div><dt>Thinglet couldn’t find Things 3</dt><dd>Open Things once, then click Try Again.</dd></div>
-      <div><dt>Things couldn’t complete a to-do</dt><dd>Check that Thinglet is allowed to control Things in Privacy &amp; Security, under Automation.</dd></div>
+      <div><dt>Thinglet can’t check off to-dos</dt><dd>In System Settings, under Privacy &amp; Security, open Automation and turn on Things under Thinglet.</dd></div>
       <div><dt>The list looks wrong after a Things update</dt><dd><a href="https://github.com/MJLiiii/Thinglet/issues">Report it on GitHub</a>. The database format is undocumented, so an update can break Thinglet.</dd></div>
     </dl>
   </section>
