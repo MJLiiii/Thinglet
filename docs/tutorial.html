@@ -18,7 +18,6 @@
   <symbol id="flag" viewBox="0 0 24 24"><path d="M4 2.500a1 1 0 0 1 2 0v.7c4-1.700 7 1.800 14.500-.2.500-.1 1 .2 1 .8v10.400c0 .5-.3.900-.8 1C13.500 17 10 13.700 6 15.300V22a1 1 0 0 1-2 0z"/></symbol>
   <symbol id="note" viewBox="0 0 24 24"><path d="M6 2h7.500L20 8.500V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm-.2 1.800v16.400h12.400V10H12V3.800z"/></symbol>
   <symbol id="list" viewBox="0 0 24 24"><path d="M11 6h11v2H11zM11 16h11v2H11zM5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm-.6 5.900L2.700 7.200l.9-.9.8.8 1.900-2 .9.900zM5 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 1.600a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800z"/></symbol>
-  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="M3.500 12.500l6 6.500L20.500 5" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="lock" viewBox="0 0 24 24"><path d="M12 1.500A5.500 5.500 0 0 0 6.500 7v3H6a2.500 2.500 0 0 0-2.500 2.500v7A2.500 2.500 0 0 0 6 22h12a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 18 10h-.5V7A5.500 5.500 0 0 0 12 1.500zM9 7a3 3 0 0 1 6 0v3H9z"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v16M5 12.500l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -40,9 +39,8 @@
     <li><a href="#read">3. Read your list</a></li>
     <li><a href="#check-off">4. Check things off</a></li>
     <li><a href="#keyboard">5. Use the keyboard</a></li>
-    <li><a href="#add">6. Add a to-do</a></li>
-    <li><a href="#menu">7. Use the menu</a></li>
-    <li><a href="#problems">8. Fix a problem</a></li>
+    <li><a href="#menu">6. Use the menu</a></li>
+    <li><a href="#problems">7. Fix a problem</a></li>
   </ol>
 </nav>
 
@@ -97,27 +95,21 @@
       <div><span class="sign" aria-hidden="true">↑ ↓</span><dt>Arrow keys</dt><dd>Move through the list.</dd></div>
       <div><span class="sign" aria-hidden="true">␣</span><dt>Space</dt><dd>Check off the selected to-do. Press again within two seconds to undo. On a project, it opens the project in Things.</dd></div>
       <div><span class="sign" aria-hidden="true">↩</span><dt>Return</dt><dd>Open the selected to-do in Things.</dd></div>
-      <div><span class="sign" aria-hidden="true">⌘N</span><dt>Command-N</dt><dd>Add a to-do.</dd></div>
       <div><span class="sign" aria-hidden="true">esc</span><dt>Escape</dt><dd>Close the list.</dd></div>
     </dl>
   </section>
 
-  <section class="slice step" id="add" style="--slice:var(--paper)">
-    <h2>6. Add a to-do</h2>
-    <p>Click the plus at the top of the list. Things opens its Quick Entry window, already set to Today. What you save there shows up in Thinglet by itself.</p>
-  </section>
-
-  <section class="slice step" id="menu" style="--slice:var(--light)">
-    <h2>7. Use the menu</h2>
-    <p>Right-click or Control-click the star to open Things, add a to-do, choose the keyboard shortcut or quit Thinglet. Turn on Launch at Login to have your list ready whenever you start your Mac.</p>
+  <section class="slice step" id="menu" style="--slice:var(--paper)">
+    <h2>6. Use the menu</h2>
+    <p>Right-click or Control-click the star to open Things, choose the keyboard shortcut, check for updates or quit Thinglet. <strong>Check for Updates</strong> opens the download page in your browser, so you can compare the newest version with yours. Turn on Launch at Login to have your list ready whenever you start your Mac.</p>
     <div class="screen stage" aria-hidden="true">
       <div class="bar"><span class="menus" aria-hidden="true"><b>Finder</b><span>File</span><span>Edit</span><span>View</span></span><span class="star"><svg aria-hidden="true"><use href="#star"/></svg>6</span><span>9:41</span></div>
-      <div class="menu"><span>Open Things<br>New To-Do</span><span>Keyboard Shortcut<br><span class="on"><svg aria-hidden="true"><use href="#check"/></svg>Launch at Login</span></span><span>Quit Thinglet</span></div>
+      <div class="menu"><span>Open Things</span><span>Keyboard Shortcut<br><span class="on"><svg aria-hidden="true"><use href="#check"/></svg>Launch at Login</span></span><span>Version 1.1<br>Check for Updates…</span><span>Quit Thinglet</span></div>
     </div>
   </section>
 
-  <section class="slice step" id="problems" style="--slice:var(--paper)">
-    <h2>8. Fix a problem</h2>
+  <section class="slice step" id="problems" style="--slice:var(--light)">
+    <h2>7. Fix a problem</h2>
     <dl class="key help">
       <div><dt>Thinglet can’t read your to-dos</dt><dd>In System Settings, under Privacy &amp; Security, allow Thinglet to access data from other apps. Then reopen Thinglet.</dd></div>
       <div><dt>You already allowed it</dt><dd>After an update or a rebuild, macOS can hold on to the previous version. Run <code>tccutil reset All local.thinglet.Thinglet</code> in Terminal, then open Thinglet again.</dd></div>

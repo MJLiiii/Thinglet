@@ -20,9 +20,8 @@
 - Marks deadlines, notes and checklists.
 - Checks off a to-do in Things. Click again within two seconds to undo.
 - Opens a to-do in Things when you click its title.
-- Adds a to-do through Things' own Quick Entry window, set to Today.
 
-Right-click the star for Launch at Login, the keyboard shortcut and Quit. There is nothing else to set up, and no editing: that's what Things is for.
+Right-click the star for Launch at Login, the keyboard shortcut, Check for Updates and Quit. There is nothing else to set up, and no adding or editing: that's what Things is for.
 
 ## Keyboard
 
@@ -33,7 +32,6 @@ Press ⌃⌥⌘T in any app to open or close the list. You can pick another shor
 | ↑ ↓ | Move through the list |
 | Space | Check off a to-do, or undo it within two seconds |
 | Return | Open it in Things |
-| ⌘N | New to-do |
 | Escape | Close the list |
 
 ## Install
@@ -66,7 +64,7 @@ macOS asks you for two things:
 - **Access to data from other apps**, to read your to-dos from Things.
 - **Control of Things**, to check them off.
 
-Thinglet opens Things' database read-only and makes no network connections. To-dos are checked off through Things' own scripting interface.
+Thinglet opens Things' database read-only and makes no network connections. Check for Updates only opens the download page in your browser. To-dos are checked off through Things' own scripting interface.
 
 If Thinglet still says it can't read or check off to-dos after you allowed it, or after you update or rebuild it, macOS is still holding on to the previous build. Clear its permissions and open it again:
 

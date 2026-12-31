@@ -103,12 +103,11 @@ struct StoreTests {
         _ = NSApplication.shared
         let store = await store(FakeThings())
         var opened: [String] = []
-        var newTodos = 0
-        let view = TodayView(store: store, open: { opened.append($0) }, newTodo: { newTodos += 1 })
+        let view = TodayView(store: store, open: { opened.append($0) })
         let panel = TodayPanel(rootView: view, below: .zero, in: NSRect(x: 0, y: 0, width: 800, height: 600))
-        func event(_ key: Int, _ characters: String, repeats: Bool = false, command: Bool = false) -> NSEvent {
+        func event(_ key: Int, _ characters: String, repeats: Bool = false) -> NSEvent {
             NSEvent.keyEvent(
-                with: .keyDown, location: .zero, modifierFlags: command ? .command : [], timestamp: 0,
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
                 windowNumber: panel.windowNumber, context: nil, characters: characters,
                 charactersIgnoringModifiers: characters, isARepeat: repeats, keyCode: UInt16(key)
             )!
@@ -127,8 +126,6 @@ struct StoreTests {
         panel.sendEvent(event(kVK_UpArrow, "\u{F700}"))
         panel.sendEvent(event(kVK_Return, "\r"))
         #expect(opened == ["a"])
-        #expect(panel.performKeyEquivalent(with: event(kVK_ANSI_N, "n", command: true)))
-        #expect(newTodos == 1)
     }
 
     @Test func registersEveryShortcut() {

@@ -18,11 +18,6 @@ enum ThingsApp {
         NSWorkspace.shared.open(url)
     }
 
-    /// Opens Things' own Quick Entry window, set to Today.
-    static func newTodo() {
-        NSWorkspace.shared.open(URL(string: "things:///add?show-quick-entry=true&when=today")!)
-    }
-
     /// Completes a to-do through Things' scripting interface. Blocks until Things answers.
     static func complete(_ id: String) -> CompletionFailure? {
         let script = "tell application id \"com.culturedcode.ThingsMac\" to set status of to do id \"\(id)\" to completed"

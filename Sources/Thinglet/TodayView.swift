@@ -33,7 +33,6 @@ struct TodayView: View {
     @ObservedObject var store: TodayStore
     var maxListHeight: CGFloat = 520
     var open: (String) -> Void = { _ in }
-    var newTodo: () -> Void = {}
 
     // `@State` is a macro that only ships with Xcode. Using the type directly keeps
     // Thinglet buildable with just the command line tools.
@@ -41,22 +40,17 @@ struct TodayView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                HStack(spacing: 8) {
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 17))
-                        .foregroundStyle(Color.sun)
-                    Text("Today")
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(Color.ink)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                Spacer()
-                if store.error == nil { NewTodoButton(action: newTodo) }
+            HStack(spacing: 8) {
+                Image(systemName: "star.fill")
+                    .font(.system(size: 17))
+                    .foregroundStyle(Color.sun)
+                Text("Today")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(Color.ink)
             }
-            .padding(.leading, 20)
-            .padding(.trailing, 14)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 20)
             .padding(.top, 18)
             .padding(.bottom, 10)
 
@@ -274,28 +268,6 @@ private struct Checkbox: View {
             }
         }
         .frame(width: 14, height: 14)
-    }
-}
-
-private struct NewTodoButton: View {
-    let action: () -> Void
-
-    private let isHovered = State(initialValue: false)
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "plus")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Color.faintInk)
-                .frame(width: 26, height: 26)
-                .background(isHovered.wrappedValue ? Color.hover : .clear, in: RoundedRectangle(cornerRadius: 6))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovered.wrappedValue = $0 }
-        .help("New To-Do in Things (⌘N)")
-        .accessibilityLabel("New To-Do")
-        .accessibilityHint("Opens Quick Entry in Things")
     }
 }
 

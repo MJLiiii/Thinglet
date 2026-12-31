@@ -19,7 +19,6 @@
   <symbol id="note" viewBox="0 0 24 24"><path d="M6 2h7.500L20 8.500V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm-.2 1.800v16.400h12.400V10H12V3.800z"/></symbol>
   <symbol id="list" viewBox="0 0 24 24"><path d="M11 6h11v2H11zM11 16h11v2H11zM5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm-.6 5.900L2.700 7.200l.9-.9.8.8 1.900-2 .9.900zM5 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 1.600a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800z"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="M3.500 12.500l6 6.500L20.500 5" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="lock" viewBox="0 0 24 24"><path d="M12 1.500A5.500 5.500 0 0 0 6.500 7v3H6a2.500 2.500 0 0 0-2.500 2.500v7A2.500 2.500 0 0 0 6 22h12a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 18 10h-.5V7A5.500 5.500 0 0 0 12 1.500zM9 7a3 3 0 0 1 6 0v3H9z"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v16M5 12.500l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="mac" viewBox="0 0 48 48"><path d="M8 11.500A3.500 3.500 0 0 1 11.500 8h25a3.500 3.500 0 0 1 3.500 3.500V34H8z" fill-opacity=".16" stroke="currentColor" stroke-width="2.400"/><path d="M2 34h44v1.500a3.500 3.500 0 0 1-3.500 3.500h-37A3.500 3.500 0 0 1 2 35.500zM20 8h8v1a1.500 1.500 0 0 1-1.500 1.500h-5A1.500 1.500 0 0 1 20 9z"/></symbol>
@@ -46,7 +45,7 @@
   <div class="display"><div class="screen">
       <div class="bar"><span class="menus" aria-hidden="true"><b>Finder</b><span>File</span><span>Edit</span><span>View</span></span><button id="star" aria-expanded="true" aria-controls="popover"><svg aria-hidden="true"><use href="#star"/></svg><span id="count">6</span></button><span aria-hidden="true">9:41</span></div>
       <div class="popover" id="popover">
-        <h2><svg aria-hidden="true"><use href="#star"/></svg>Today<svg class="new" aria-hidden="true"><use href="#plus"/></svg></h2>
+        <h2><svg aria-hidden="true"><use href="#star"/></svg>Today</h2>
         <ul>
           <li><button class="todo" aria-pressed="false"><span class="box"><svg aria-hidden="true"><use href="#check"/></svg></span><span>Reply to the landlord<svg class="hint" aria-hidden="true"><use href="#note"/></svg></span><span class="flag due"><svg aria-hidden="true"><use href="#flag"/></svg>today</span></button></li>
           <li><div class="todo"><span class="box project"></span><span>Plan the spring trip</span></div></li>
@@ -94,15 +93,10 @@
       <h3>Jump to the details</h3>
       <p>Click a title to open that to-do in Things.</p>
     </div>
-    <div class="card wide">
+    <div class="card full">
       <div class="slip keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>T</kbd></div>
       <h3>Use it from the keyboard</h3>
       <p>Open Today from any app with a shortcut, move with the arrow keys and press Space to check off.</p>
-    </div>
-    <div class="card wide">
-      <div class="slip" aria-hidden="true"><svg class="new" aria-hidden="true"><use href="#plus"/></svg>New To-Do</div>
-      <h3>Add a to-do</h3>
-      <p>Click the plus to open Quick Entry in Things, already set to Today.</p>
     </div>
   </div>
 </section>
@@ -118,7 +112,7 @@
   <div class="card wide">
     <svg class="mark" aria-hidden="true"><use href="#window"/></svg>
     <h2>What it leaves to Things</h2>
-    <p>Thinglet has no editing or planning. New to-dos go through Things’ own Quick Entry window, and Things does the rest.</p>
+    <p>Thinglet has no adding, editing or planning. It shows Today, and Things does the rest.</p>
   </div>
   <div class="card wide">
     <svg class="mark" aria-hidden="true"><use href="#mac"/></svg>

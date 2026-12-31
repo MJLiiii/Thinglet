@@ -88,8 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             open: { [weak self] id in
                 ThingsApp.show(id)
                 self?.closePanel()
-            },
-            newTodo: { [weak self] in self?.newTodo() }
+            }
         )
         let panel = TodayPanel(rootView: view, below: anchor, in: screen)
         panel.onCancel = { [weak self] in self?.closePanel() }
@@ -117,12 +116,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showMenu() {
         let menu = NSMenu()
         menu.addItem(withTitle: "Open Things", action: #selector(openThings), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "New To-Do", action: #selector(newTodo), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Keyboard Shortcut", action: nil, keyEquivalent: "").submenu = shortcutMenu()
         let login = menu.addItem(withTitle: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
         login.target = self
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.addItem(.separator())
+        // The page shows the newest version, so show the installed one to compare it with.
+        if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+            menu.addItem(withTitle: "Version \(version)", action: nil, keyEquivalent: "")
+        }
+        menu.addItem(withTitle: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Thinglet", action: #selector(NSApplication.terminate), keyEquivalent: "")
 
@@ -161,9 +165,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ThingsApp.show("today")
     }
 
-    @objc private func newTodo() {
-        closePanel()
-        ThingsApp.newTodo()
+    /// Opens the download page in the browser. Thinglet itself never goes online.
+    @objc private func checkForUpdates() {
+        NSWorkspace.shared.open(URL(string: "https://github.com/MJLiiii/Thinglet/releases/latest")!)
     }
 
     @objc private func toggleLaunchAtLogin() {
@@ -294,15 +298,6 @@ final class TodayPanel: NSPanel {
             }
         default: super.keyDown(with: event)
         }
-    }
-
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command,
-           event.charactersIgnoringModifiers == "n" {
-            rootView.newTodo()
-            return true
-        }
-        return super.performKeyEquivalent(with: event)
     }
 }
 
