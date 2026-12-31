@@ -19,7 +19,7 @@ jobs:
           git switch -c homebrew-test
           brew tap mjliiii/thinglet "$GITHUB_WORKSPACE"
           brew install --cask mjliiii/thinglet/thinglet
-          brew style mjliiii/thinglet
+          brew style Casks/thinglet.rb
           brew audit --cask mjliiii/thinglet/thinglet
           codesign --verify --strict --verbose /Applications/Thinglet.app
           brew uninstall --cask mjliiii/thinglet/thinglet
