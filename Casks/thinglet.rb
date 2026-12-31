@@ -13,7 +13,7 @@ cask "thinglet" do
 
   uninstall quit: "local.thinglet.Thinglet"
 
-  # No zap stanza required
+  zap :not_required
 
   caveats <<~EOS
     Thinglet needs Things 3. It isn't notarized by Apple, so macOS blocks it the
