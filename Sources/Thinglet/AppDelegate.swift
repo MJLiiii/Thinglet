@@ -69,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opened from the keyboard, the list starts with its first row selected.
     private func togglePanel(selectsFirst: Bool = false) {
         guard panel == nil else { return closePanel() }
-        store.clearSelection()
+        store.startOver()
         if selectsFirst { store.moveSelection(by: 1) }
         openPanel()
     }
@@ -290,14 +290,27 @@ final class TodayPanel: NSPanel {
         case kVK_Space, kVK_Return, kVK_ANSI_KeypadEnter:
             // Holding the key down must not check and uncheck a to-do over and over.
             guard !event.isARepeat, let item = store.selectedItem else { return }
-            // As with a click, a project only opens.
-            if Int(event.keyCode) == kVK_Space, !item.isProject {
-                store.toggle(item)
-            } else {
+            if Int(event.keyCode) != kVK_Space {
+                store.toggleDetails(item.id)
+            } else if item.isProject {
+                // As with a click on its circle, a project only opens.
                 rootView.open(item.id)
+            } else {
+                store.toggle(item)
             }
         default: super.keyDown(with: event)
         }
+    }
+
+    /// Command-Return opens the selected row in Things, or else the one showing its details.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let store = rootView.store
+        guard event.type == .keyDown, [kVK_Return, kVK_ANSI_KeypadEnter].contains(Int(event.keyCode)),
+              event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command,
+              let id = store.selectedItem?.id ?? store.expanded
+        else { return super.performKeyEquivalent(with: event) }
+        if !event.isARepeat { rootView.open(id) }
+        return true
     }
 }
 

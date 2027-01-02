@@ -105,9 +105,9 @@ struct StoreTests {
         var opened: [String] = []
         let view = TodayView(store: store, open: { opened.append($0) })
         let panel = TodayPanel(rootView: view, below: .zero, in: NSRect(x: 0, y: 0, width: 800, height: 600))
-        func event(_ key: Int, _ characters: String, repeats: Bool = false) -> NSEvent {
+        func event(_ key: Int, _ characters: String, _ flags: NSEvent.ModifierFlags = [], repeats: Bool = false) -> NSEvent {
             NSEvent.keyEvent(
-                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
                 windowNumber: panel.windowNumber, context: nil, characters: characters,
                 charactersIgnoringModifiers: characters, isARepeat: repeats, keyCode: UInt16(key)
             )!
@@ -125,7 +125,22 @@ struct StoreTests {
         #expect(store.checked.isEmpty)
         panel.sendEvent(event(kVK_UpArrow, "\u{F700}"))
         panel.sendEvent(event(kVK_Return, "\r"))
+        #expect(store.expanded == "a")
+        #expect(opened.isEmpty)
+        #expect(panel.performKeyEquivalent(with: event(kVK_Return, "\r", .command)))
         #expect(opened == ["a"])
+        panel.sendEvent(event(kVK_Return, "\r"))
+        #expect(store.expanded == nil)
+    }
+
+    @Test func showsDetailsOfOneRowAtATime() async throws {
+        let store = await store(FakeThings())
+        store.toggleDetails("a")
+        store.toggleDetails("b")
+        #expect(store.expanded == "b")
+        store.toggle(store.list.items[1])
+        try await Task.sleep(for: .seconds(3))
+        #expect(store.expanded == nil)
     }
 
     @Test func registersEveryShortcut() {

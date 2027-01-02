@@ -12,6 +12,9 @@ final class TodayStore: ObservableObject {
     /// The row the keyboard acts on.
     @Published private(set) var selection: String?
 
+    /// The row that shows its details.
+    @Published private(set) var expanded: String?
+
     var selectedItem: TodoItem? {
         error == nil ? list.items.first { $0.id == selection } : nil
     }
@@ -70,8 +73,15 @@ final class TodayStore: ObservableObject {
         }
     }
 
-    func clearSelection() {
+    /// Only one row shows its details at a time.
+    func toggleDetails(_ id: String) {
+        withAnimation(.easeInOut(duration: 0.3)) { expanded = expanded == id ? nil : id }
+    }
+
+    /// Back to a plain list, for the next time it opens.
+    func startOver() {
         selection = nil
+        expanded = nil
     }
 
     func toggle(_ item: TodoItem) {
@@ -118,6 +128,9 @@ final class TodayStore: ObservableObject {
         if let index = old.firstIndex(where: { $0 == selection }), !remaining.contains(old[index]) {
             selection = old[index...].first(where: remaining.contains) ?? old[..<index].last(where: remaining.contains)
         }
-        withAnimation(.easeInOut(duration: 0.3)) { list = new }
+        withAnimation(.easeInOut(duration: 0.3)) {
+            list = new
+            if let id = expanded, !remaining.contains(id) { expanded = nil }
+        }
     }
 }
