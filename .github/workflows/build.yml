@@ -17,9 +17,6 @@ jobs:
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(plutil -extract CFBundleShortVersionString raw Info.plist)"
       - run: swift test
-      - run: mkdir shots && swift run Thinglet --snapshots shots
-      - run: |
-          for f in shots/details-*.png; do echo "PIC $(basename $f)"; base64 -i $f | fold -w 2000 | sed 's/^/B64 /'; done
       - run: ARCHS="arm64 x86_64" ./build.sh
       - name: Check and zip the app
         run: |
