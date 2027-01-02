@@ -81,6 +81,10 @@ struct TodayView: View {
                     .onChange(of: store.selection) { _, id in
                         if let id { scroller.scrollTo(id) }
                     }
+                    .onChange(of: store.expanded) { _, id in
+                        guard let id else { return }
+                        withAnimation(.easeInOut(duration: 0.3)) { scroller.scrollTo(id) }
+                    }
                 }
                 .scrollIndicators(.never)
                 .scrollBounceBehavior(.basedOnSize)
@@ -117,7 +121,9 @@ struct TodayView: View {
                 showContext: showContext,
                 isChecked: store.checked.contains(item.id),
                 isSelected: store.selection == item.id,
+                isExpanded: store.expanded == item.id,
                 toggle: { store.toggle(item) },
+                toggleDetails: { store.toggleDetails(item.id) },
                 open: { open(item.id) }
             )
             .transition(.opacity)
@@ -162,14 +168,37 @@ private struct TodoRow: View {
     let showContext: Bool
     let isChecked: Bool
     let isSelected: Bool
+    let isExpanded: Bool
     let toggle: () -> Void
+    let toggleDetails: () -> Void
     let open: () -> Void
 
     private let isHovered = State(initialValue: false)
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            summary
+            if isExpanded {
+                TodoDetails(item: item, open: open)
+                    .padding(.leading, 31)
+                    .padding(.trailing, 8)
+                    .padding(.top, 2)
+                    .padding(.bottom, 10)
+                    .transition(.opacity)
+            }
+        }
+        .background(background, in: RoundedRectangle(cornerRadius: 6))
+        .onHover { isHovered.wrappedValue = $0 }
+        .animation(.easeOut(duration: 0.12), value: isChecked)
+    }
+
+    private var background: Color {
+        isSelected ? .selected : isExpanded || isHovered.wrappedValue ? .hover : .clear
+    }
+
+    private var summary: some View {
         HStack(alignment: .top, spacing: 0) {
-            // Completing a project would also settle every to-do in it, so projects only open.
+            // Completing a project would also settle every to-do in it, so its circle only opens it.
             Button(action: item.isProject ? open : toggle) {
                 Checkbox(isChecked: isChecked, isProject: item.isProject)
                     .padding(.leading, 8)
@@ -180,13 +209,13 @@ private struct TodoRow: View {
             .accessibilityLabel(item.isProject ? "Open project \(item.title)" : "Complete \(item.title)")
             .accessibilityAddTraits(isChecked ? .isSelected : [])
 
-            Button(action: open) {
+            Button(action: toggleDetails) {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         titleWithHints
                             .font(.system(size: 13))
                             .foregroundStyle(isChecked ? Color.faintInk : Color.ink)
-                            .lineLimit(3)
+                            .lineLimit(isExpanded ? nil : 3)
                         if let daysLeft = item.daysLeft {
                             Spacer(minLength: 4)
                             DeadlineFlag(daysLeft: daysLeft)
@@ -205,13 +234,10 @@ private struct TodoRow: View {
                 .padding(.trailing, 8)
                 .contentShape(Rectangle())
             }
-            .accessibilityHint("Opens in Things")
+            .accessibilityHint(isExpanded ? "Hides details" : "Shows details")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
         .buttonStyle(.plain)
-        .background(isSelected ? Color.selected : isHovered.wrappedValue ? .hover : .clear, in: RoundedRectangle(cornerRadius: 6))
-        .onHover { isHovered.wrappedValue = $0 }
-        .animation(.easeOut(duration: 0.12), value: isChecked)
     }
 
     /// The hints are part of the text, so they follow the last word of a long title.
@@ -219,11 +245,92 @@ private struct TodoRow: View {
         func hint(_ symbol: String) -> Text {
             Text("\u{00A0}\u{00A0}\(Image(systemName: symbol))").font(.system(size: 9.5)).foregroundStyle(Color.boxBorder)
         }
-        let notes = item.hasNotes ? hint("doc") : Text(verbatim: "")
-        let checklist = item.hasChecklist ? hint("checklist") : Text(verbatim: "")
-        let details = [item.hasNotes ? "has notes" : nil, item.hasChecklist ? "has a checklist" : nil]
+        let notes = item.notes != nil ? hint("doc") : Text(verbatim: "")
+        let checklist = !item.checklist.isEmpty ? hint("checklist") : Text(verbatim: "")
+        let details = [item.notes != nil ? "has notes" : nil, !item.checklist.isEmpty ? "has a checklist" : nil]
         return Text("\(Text(verbatim: item.title))\(notes)\(checklist)")
             .accessibilityLabel(([item.title] + details.compactMap { $0 }).joined(separator: ", "))
+    }
+}
+
+/// What Things knows about a to-do beyond its title. Shown below the title, read-only.
+private struct TodoDetails: View {
+    let item: TodoItem
+    let open: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            if let notes = item.notes {
+                Text(Self.formatted(notes))
+                    .foregroundStyle(Color.ink)
+                    .tint(Color.boxFill)
+            }
+            if !item.checklist.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(item.checklist.enumerated()), id: \.offset) { _, step in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: step.isDone ? "checkmark" : "circle")
+                                .font(.system(size: step.isDone ? 8.5 : 7.5, weight: step.isDone ? .bold : .regular))
+                                .frame(width: 10)
+                                .accessibilityHidden(true)
+                            Text(verbatim: step.title)
+                                .foregroundStyle(step.isDone ? Color.faintInk : Color.ink)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityValue(step.isDone ? "done" : "not done")
+                    }
+                }
+            }
+            if !item.tags.isEmpty {
+                line("tag", item.tags.joined(separator: ", "), label: "Tags")
+            }
+            if let days = item.daysWaiting {
+                line("calendar", "Scheduled for \(Self.day(-days))")
+            }
+            if let days = item.daysLeft {
+                line("flag", "Deadline \(Self.day(days))")
+            }
+            if item.notes == nil, item.checklist.isEmpty, item.tags.isEmpty, item.daysWaiting == nil, item.daysLeft == nil {
+                Text("No notes or other details")
+            }
+            Button("Open in Things", action: open)
+                .foregroundStyle(Color.ink)
+                .controlSize(.small)
+                .help("Command-Return")
+                .padding(.top, 1)
+        }
+        .font(.system(size: 12))
+        .foregroundStyle(Color.faintInk)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func line(_ symbol: String, _ text: String, label: String? = nil) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 9.5)).frame(width: 10)
+            Text(verbatim: text)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([label, text].compactMap { $0 }.joined(separator: ": "))
+    }
+
+    private static func day(_ daysFromToday: Int) -> String {
+        let date = Calendar.current.date(byAdding: .day, value: daysFromToday, to: .now) ?? .now
+        return date.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    /// Things notes are Markdown. Addresses typed without Markdown become links too.
+    static func formatted(_ notes: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        var text = (try? AttributedString(markdown: notes, options: options)) ?? AttributedString(notes)
+        let plain = String(text.characters)
+        let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+        for match in detector?.matches(in: plain, range: NSRange(plain.startIndex..., in: plain)) ?? [] {
+            guard let url = match.url, let range = Range(match.range, in: text), text[range].link == nil else { continue }
+            text[range].link = url
+        }
+        return text
     }
 }
 

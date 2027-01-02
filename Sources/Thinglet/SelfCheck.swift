@@ -9,7 +9,7 @@ enum SelfCheck {
         do {
             let list = try ThingsDatabase.locate().today()
             report.append("database: \(list.items.count) items, \(list.groups.count) groups, \(list.evening.count) this evening")
-            report.append("with a deadline: \(list.items.filter { $0.daysLeft != nil }.count), notes: \(list.items.filter(\.hasNotes).count), checklist: \(list.items.filter(\.hasChecklist).count)")
+            report.append("with a deadline: \(list.items.filter { $0.daysLeft != nil }.count), notes: \(list.items.filter { $0.notes != nil }.count), checklist: \(list.items.filter { !$0.checklist.isEmpty }.count)")
             if let ids = ThingsApp.todayIDs() {
                 let mine = Set(list.items.map(\.id))
                 let rank = Dictionary(ids.enumerated().map { ($1, $0) }, uniquingKeysWith: min)

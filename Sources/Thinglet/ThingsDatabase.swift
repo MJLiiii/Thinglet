@@ -9,8 +9,17 @@ struct TodoItem: Identifiable, Equatable {
     let context: String?
     /// Days from today until the deadline. Negative when it has passed.
     var daysLeft: Int?
-    var hasNotes = false
-    var hasChecklist = false
+    /// Days since the day it was scheduled for. Nil when that is today.
+    var daysWaiting: Int?
+    var notes: String?
+    var checklist: [ChecklistItem] = []
+    var tags: [String] = []
+}
+
+struct ChecklistItem: Equatable {
+    let title: String
+    /// Completed or canceled.
+    let isDone: Bool
 }
 
 struct TodoGroup: Identifiable, Equatable {
@@ -100,14 +109,18 @@ struct ThingsDatabase {
         var status = sqlite3_step(statement)
         while status == SQLITE_ROW {
             let title = text(1) ?? ""
+            let notes = text(9)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let start = Self.days(from: date, toPacked: sqlite3_column_int64(statement, 12)) ?? 0
             let item = TodoItem(
                 id: text(0) ?? "",
                 title: title.isEmpty ? "New To-Do" : title,
                 isProject: sqlite3_column_int(statement, 2) == 1,
                 context: text(6),
                 daysLeft: Self.days(from: date, toPacked: sqlite3_column_int64(statement, 8)),
-                hasNotes: sqlite3_column_int(statement, 9) == 1,
-                hasChecklist: sqlite3_column_int(statement, 10) == 1
+                daysWaiting: start < 0 ? -start : nil,
+                notes: notes.isEmpty ? nil : notes,
+                checklist: Self.split(text(10)).map { ChecklistItem(title: String($0.dropFirst()), isDone: $0.first != "0") },
+                tags: Self.split(text(11))
             )
             if sqlite3_column_int(statement, 3) == 1 {
                 evening.append((sqlite3_column_int64(statement, 7), sqlite3_column_int64(statement, 4), item))
@@ -129,6 +142,11 @@ struct ThingsDatabase {
     private func failure(_ db: OpaquePointer?) -> ThingsError {
         if sqlite3_errcode(db) == SQLITE_AUTH || sqlite3_system_errno(db) == EPERM { return .accessDenied }
         return .unreadable(String(cString: sqlite3_errmsg(db)))
+    }
+
+    /// The query joins checklist items and tags with a control character that titles don't contain.
+    private static func split(_ joined: String?) -> [String] {
+        joined?.components(separatedBy: "\u{1F}") ?? []
     }
 
     /// Things stores days as an integer with the year, month and day in separate bits.
@@ -153,6 +171,7 @@ struct ThingsDatabase {
     /// has arrived. NULLs sort first, so loose to-dos lead, followed by projects without an
     /// area, then each area with its projects: the order of Things' sidebar. Positions within
     /// Today only compare within the day they were set on, and the newest day comes first.
+    /// Each checklist item starts with its status: 0 is open.
     private static let query = """
         SELECT t.uuid, t.title, t.type,
                t.startBucket = 1 AND t.startDate = ?1,
@@ -161,8 +180,14 @@ struct ThingsDatabase {
                COALESCE(p.title, a.title),
                COALESCE(t.todayIndexReferenceDate, t.startDate) AS todayIndexDay,
                t.deadline,
-               LENGTH(t.notes) > 0,
-               EXISTS (SELECT 1 FROM TMChecklistItem c WHERE c.task = t.uuid)
+               t.notes,
+               (SELECT GROUP_CONCAT(line, CHAR(31)) FROM (
+                   SELECT COALESCE(c.status, 0) || COALESCE(c.title, '') AS line
+                   FROM TMChecklistItem c WHERE c.task = t.uuid ORDER BY c."index")),
+               (SELECT GROUP_CONCAT(title, CHAR(31)) FROM (
+                   SELECT g.title FROM TMTaskTag l JOIN TMTag g ON g.uuid = l.tags
+                   WHERE l.tasks = t.uuid ORDER BY g."index")),
+               t.startDate
         FROM TMTask t
         LEFT JOIN TMTask h ON h.uuid = t.heading
         LEFT JOIN TMTask p ON p.uuid = COALESCE(t.project, h.project)

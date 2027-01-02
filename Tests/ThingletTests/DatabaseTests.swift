@@ -20,7 +20,9 @@ final class SampleDatabase {
                 trashed INTEGER DEFAULT 0, start INTEGER DEFAULT 1, startDate INTEGER, startBucket INTEGER DEFAULT 0,
                 deadline INTEGER, deadlineSuppressionDate INTEGER, todayIndex INTEGER DEFAULT 0, todayIndexReferenceDate INTEGER, "index" INTEGER DEFAULT 0,
                 project TEXT, heading TEXT, area TEXT, rt1_recurrenceRule BLOB, notes TEXT);
-            CREATE TABLE TMChecklistItem (uuid TEXT PRIMARY KEY, title TEXT, status INTEGER, task TEXT);
+            CREATE TABLE TMChecklistItem (uuid TEXT PRIMARY KEY, title TEXT, status INTEGER, task TEXT, "index" INTEGER);
+            CREATE TABLE TMTag (uuid TEXT PRIMARY KEY, title TEXT, "index" INTEGER);
+            CREATE TABLE TMTaskTag (tasks TEXT NOT NULL, tags TEXT NOT NULL);
             """)
     }
 
@@ -114,14 +116,25 @@ struct DatabaseTests {
         db.add("plain", ["startDate": today, "notes": "''"])
         db.add("late", ["startDate": today, "deadline": yesterday, "notes": "'call first'"])
         db.add("later", ["startDate": today, "deadline": String(nextYear)])
-        db.run("INSERT INTO TMChecklistItem VALUES ('c', 'step', 0, 'later')")
+        db.add("waiting", ["startDate": yesterday, "notes": "' \n '"])
+        db.run("INSERT INTO TMChecklistItem VALUES ('c2', '2nd step', 0, 'later', 5), ('c1', '1st, done', 3, 'later', -5), ('c3', 'dropped', 2, 'later', 9)")
+        db.run("INSERT INTO TMTag VALUES ('g1', 'Home', 2), ('g2', 'Errand', 1), ('g3', 'Unused', 0)")
+        db.run("INSERT INTO TMTaskTag VALUES ('later', 'g1'), ('later', 'g2')")
         let items = try ThingsDatabase(file: db.file).today(on: day).items
         func item(_ id: String) -> TodoItem? { items.first { $0.id == id } }
         #expect(item("plain") == TodoItem(id: "plain", title: "plain", isProject: false, context: nil))
         #expect(item("late")?.daysLeft == -1)
-        #expect(item("late")?.hasNotes == true)
+        #expect(item("late")?.notes == "call first")
+        #expect(item("late")?.daysWaiting == nil)
         #expect(item("later")?.daysLeft == 5)
-        #expect(item("later")?.hasChecklist == true)
+        #expect(item("later")?.checklist == [
+            ChecklistItem(title: "1st, done", isDone: true),
+            ChecklistItem(title: "2nd step", isDone: false),
+            ChecklistItem(title: "dropped", isDone: true),
+        ])
+        #expect(item("later")?.tags == ["Errand", "Home"])
+        #expect(item("waiting")?.daysWaiting == 1)
+        #expect(item("waiting")?.notes == nil)
     }
 
     @MainActor @Test(arguments: [true, false])

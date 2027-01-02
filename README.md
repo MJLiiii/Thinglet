@@ -19,7 +19,7 @@
 - Lists Today grouped by project and area, with This Evening at the end.
 - Marks deadlines, notes and checklists.
 - Checks off a to-do in Things. Click again within two seconds to undo.
-- Opens a to-do in Things when you click its title.
+- Shows a to-do's notes, checklist, tags and dates when you click its title, with a button to open it in Things.
 
 Right-click the star for Launch at Login, the keyboard shortcut, Check for Updates and Quit. There is nothing else to set up, and no adding or editing: that's what Things is for.
 
@@ -31,7 +31,8 @@ Press ⌃⌥⌘T in any app to open or close the list. You can pick another shor
 | --- | --- |
 | ↑ ↓ | Move through the list |
 | Space | Check off a to-do, or undo it within two seconds |
-| Return | Open it in Things |
+| Return | Show or hide its details |
+| ⌘ Return | Open it in Things |
 | Escape | Close the list |
 
 ## Install
