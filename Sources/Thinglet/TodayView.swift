@@ -294,6 +294,7 @@ private struct TodoDetails: View {
                 Text("No notes or other details")
             }
             Button("Open in Things", action: open)
+                .foregroundStyle(Color.ink)
                 .controlSize(.small)
                 .help("Command-Return")
                 .padding(.top, 1)
